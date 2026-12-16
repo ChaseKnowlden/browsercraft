@@ -1,0 +1,45 @@
+#include <LibHTML/Dump.h>
+#include <LibHTML/Parser.h>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+int main(int argc, char** argv)
+{
+    if (argc > 2) {
+        std::cerr << "Usage: tho [FILE|HTML|-]\n";
+        return 2;
+    }
+    try {
+        std::string_view arg = argc == 2 ? argv[1] : "";
+        if (arg.find('<') != arg.npos) {
+            dump_tree(*parse(arg));
+            return 0;
+        }
+
+        std::ifstream file;
+        if (arg != "-") {
+            auto path = argc == 1
+                ? std::filesystem::path(argv[0]).parent_path() / "samples" / "small.html"
+                : std::filesystem::path(arg);
+            file.open(path, std::ios::binary);
+            if (!file) {
+                std::cerr << "Error: cannot open " << path << '\n';
+                return 1;
+            }
+        }
+        std::istream& input = file.is_open() ? file : std::cin;
+        std::ostringstream html;
+        if (input.peek() != std::istream::traits_type::eof())
+            html << input.rdbuf();
+        if (input.bad() || !html) {
+            std::cerr << "Error: cannot read input\n";
+            return 1;
+        }
+        dump_tree(*parse(html.str()));
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
