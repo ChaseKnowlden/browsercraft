@@ -35,7 +35,7 @@ static void dump(const LayoutNode& node, std::ostream& out, size_t depth)
 {
     out << std::string(depth * 3, ' ') << node.class_name() << '{' << &node << '}';
     if (node.is_text())
-        out << ' ' << std::quoted(static_cast<const LayoutText&>(node).node().data());
+        out << ' ' << std::quoted(static_cast<const LayoutText&>(node).text());
     out << '\n';
     node.for_each_child([&](const LayoutNode& child) {
         dump(child, out, depth + 1);

@@ -1,5 +1,6 @@
 #include <LibHTML/Dump.h>
 #include <LibHTML/Element.h>
+#include <LibHTML/LayoutText.h>
 #include <LibHTML/Parser.h>
 #include <LibHTML/Text.h>
 #include <sstream>
@@ -98,6 +99,18 @@ int main()
     dump_tree(*full->layout_node(), visible);
     CHECK(visible.str().find("Hidden") == std::string::npos);
     CHECK(visible.str().find("Visible") != std::string::npos);
+
+    Text whitespace(" \t\n\r\f\v");
+    LayoutText spacing(whitespace);
+    CHECK(spacing.text() == " ");
+    CHECK(whitespace.data() == " \t\n\r\f\v");
+    std::ostringstream spacing_dump;
+    dump_tree(spacing, spacing_dump);
+    CHECK(spacing_dump.str().find("} \" \"\n") != std::string::npos);
+    Text words("\t hello  world \n");
+    CHECK(LayoutText(words).text() == words.data());
+    Text empty_text("");
+    CHECK(LayoutText(empty_text).text() == " ");
 
     std::string deep;
     for (int i = 0; i < 257; ++i)

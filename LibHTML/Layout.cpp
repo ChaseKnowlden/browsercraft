@@ -3,6 +3,13 @@
 #include "LayoutInline.h"
 #include "LayoutText.h"
 
+const std::string& LayoutText::text() const
+{
+    static const std::string space = " ";
+    const auto& data = node().data();
+    return data.find_first_not_of(" \t\n\r\f\v") == std::string::npos ? space : data;
+}
+
 void LayoutNode::append_child(LayoutNode& child)
 {
     child.m_parent_node = this;
