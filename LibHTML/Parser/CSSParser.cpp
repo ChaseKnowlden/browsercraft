@@ -43,15 +43,34 @@ std::vector<Selector> parse_selectors(std::string_view input)
     }
 }
 
-// Find the end of a block without treating quoted or commented braces as delimiters.
-bool skip_declarations(std::string_view& input)
+void append_declaration(std::string_view text, StyleRule::Declarations& declarations)
 {
+    skip_spaces(text);
+    auto name = text.substr(0, text.find_first_of(": \t\r\n\f"));
+    text.remove_prefix(name.size());
+    skip_spaces(text);
+    if (name.empty() || text.empty() || text.front() != ':')
+        return;
+    text.remove_prefix(1);
+    skip_spaces(text);
+    if (text.empty())
+        return;
+    auto value = text.substr(0, text.find_last_not_of(" \t\r\n\f") + 1);
+    declarations.push_back(StyleDeclaration::create(std::string(name), StyleValue::parse(value)));
+}
+
+bool parse_declarations(std::string_view& input, StyleRule::Declarations& declarations)
+{
+    std::string buffer;
     size_t depth = 1;
+    size_t parentheses = 0;
     char quote = 0;
     while (!input.empty()) {
         char ch = input.front();
         input.remove_prefix(1);
         if (ch == '\\' && !input.empty()) {
+            buffer += ch;
+            ch = input.front();
             input.remove_prefix(1);
         } else if (quote) {
             if (ch == quote)
@@ -63,11 +82,22 @@ bool skip_declarations(std::string_view& input)
             if (end == input.npos)
                 return false;
             input.remove_prefix(end + 2);
+            ch = ' ';
+        } else if (ch == '(') {
+            ++parentheses;
+        } else if (ch == ')' && parentheses) {
+            --parentheses;
+        } else if (ch == ';' && depth == 1 && !parentheses) {
+            append_declaration(buffer, declarations);
+            buffer.clear();
+            continue;
         } else if (ch == '{') {
             ++depth;
         } else if (ch == '}' && --depth == 0) {
+            append_declaration(buffer, declarations);
             return true;
         }
+        buffer += ch;
     }
     return false;
 }
@@ -90,10 +120,11 @@ std::shared_ptr<StyleSheet> parse_css(std::string_view css)
             break;
         auto selectors = parse_selectors(css.substr(0, open));
         css.remove_prefix(open + 1);
-        if (!skip_declarations(css))
+        StyleRule::Declarations declarations;
+        if (!parse_declarations(css, declarations))
             break;
         if (!selectors.empty())
-            rules.push_back(StyleRule::create(std::move(selectors), {}));
+            rules.push_back(StyleRule::create(std::move(selectors), std::move(declarations)));
     }
     return StyleSheet::create(std::move(rules));
 }
