@@ -18,12 +18,12 @@ Run `tho` alone to load the bundled `small.html` page, or use `./build/tho sampl
 Link the CMake target `html`.
 
 ```cpp
-#include <LibHTML/Parser/Parser.h>
+#include <LibHTML/Parser/HTMLParser.h>
 #include <LibHTML/Dump.h>
 #include <LibHTML/Frame.h>
 
 int main() {
-    auto doc = parse("<h1>Hello</h1>");
+    auto doc = parse_html("<h1>Hello</h1>");
     dump_tree(*doc);
     Frame frame;
     frame.set_document(doc.get());
@@ -34,7 +34,9 @@ int main() {
 
 Parents own their children through unique pointers. Pass a fresh element or text node to `append_child` to extend the tree.
 
-`tho` prints the DOM and the layout tree before and after frame layout. The layout tree represents `html`, `body`, `h1` and `p` as blocks, `b` as inline, and text as leaves. Unsupported elements disconnect their subtrees from the layout root.
+CMake embeds `LibHTML/CSS/Default.css` in the library. `tho` passes it to `parse_css()` and prints the rule count. The CSS parser currently returns an empty stylesheet for every input.
+
+`tho` then prints the DOM and the layout tree before and after frame layout. The layout tree represents `html`, `body`, `h1` and `p` as blocks, `b` as inline, and text as leaves. Unsupported elements disconnect their subtrees from the layout root.
 
 `Frame` borrows its document, so keep the document alive while attached. `layout()` builds the tree if needed and visits it recursively. The 800×600 frame currently sets only the document width. Child sizing and painting are still unimplemented.
 

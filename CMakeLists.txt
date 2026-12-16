@@ -1,8 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 project(Browsercraft LANGUAGES CXX)
 
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS LibHTML/CSS/Default.css)
+file(READ LibHTML/CSS/Default.css DEFAULT_CSS)
+configure_file(LibHTML/CSS/DefaultStyleSheetSource.cpp.in DefaultStyleSheetSource.cpp @ONLY)
+
 add_library(html STATIC
-    LibHTML/Parser/Parser.cpp
+    ${CMAKE_CURRENT_BINARY_DIR}/DefaultStyleSheetSource.cpp
+    LibHTML/Parser/CSSParser.cpp
+    LibHTML/Parser/HTMLParser.cpp
     LibHTML/Dump.cpp
     LibHTML/Frame.cpp
     LibHTML/Layout/Layout.cpp

@@ -1,4 +1,5 @@
 #include "Dump.h"
+#include <LibHTML/CSS/StyleSheet.h>
 #include <LibHTML/DOM/Element.h>
 #include <LibHTML/Layout/LayoutText.h>
 #include <LibHTML/DOM/Text.h>
@@ -63,4 +64,9 @@ static void dump(const LayoutNode& node, std::ostream& out, size_t depth)
 void dump_tree(const LayoutNode& node, std::ostream& out)
 {
     dump(node, out, 0);
+}
+
+void dump_sheet(const StyleSheet& sheet, std::ostream& out)
+{
+    out << "StyleSheet{" << &sheet << "}: " << sheet.rules().size() << " rule(s)\n";
 }

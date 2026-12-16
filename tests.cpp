@@ -1,8 +1,10 @@
+#include <LibHTML/CSS/StyleSheet.h>
 #include <LibHTML/Dump.h>
 #include <LibHTML/Frame.h>
 #include <LibHTML/DOM/Element.h>
 #include <LibHTML/Layout/LayoutText.h>
-#include <LibHTML/Parser/Parser.h>
+#include <LibHTML/Parser/HTMLParser.h>
+#include <LibHTML/Parser/CSSParser.h>
 #include <LibHTML/DOM/Text.h>
 #include <sstream>
 
@@ -10,10 +12,56 @@
 
 int main()
 {
-    auto empty = parse("");
+    using Type = Selector::Component::Type;
+    CHECK(StyleSheet::create({})->rules().empty());
+    CHECK(Selector::Component {}.type == Type::Invalid);
+    struct InheritedValue final : StyleValue {
+        InheritedValue() : StyleValue(Inherit) {}
+    };
+    auto inherited = std::make_shared<InheritedValue>();
+    Selector note({ { Type::TagName, "p" }, { Type::Class, "note" } });
+    Selector intro({ { Type::Id, "intro" } });
+    auto color = StyleDeclaration::create("color", inherited);
+    auto first = StyleRule::create({ note, intro }, { color, StyleDeclaration::create("font-size", inherited) });
+    auto sheet = StyleSheet::create({ first, StyleRule::create({ intro }, { color }) });
+    CHECK(sheet->rules().front() == first);
+    first.reset();
+    color.reset();
+    inherited.reset();
+    CHECK(sheet->rules().size() == 2);
+    std::ostringstream sheet_dump;
+    dump_sheet(*sheet, sheet_dump);
+    CHECK(sheet_dump.str().find("}: 2 rule(s)\n") != std::string::npos);
+    CHECK(std::string_view(default_stylesheet_source).find("font-family: Katica;") != std::string_view::npos);
+    auto defaults = parse_css(default_stylesheet_source);
+    CHECK(defaults && defaults->rules().empty());
+    CHECK(parse_css("")->rules().empty());
+    const auto& rule = *sheet->rules().front();
+    CHECK(rule.selectors().size() == 2);
+    CHECK(rule.selectors()[0].components().at(0).value == "p");
+    CHECK(rule.selectors()[0].components().at(1).type == Type::Class);
+    CHECK(rule.selectors()[1].components().at(0).value == "intro");
+    CHECK(rule.declarations().size() == 2);
+    CHECK(rule.declarations()[0] == sheet->rules()[1]->declarations().at(0));
+    CHECK(rule.declarations()[0]->property_name() == "color");
+    CHECK(rule.declarations()[0]->value().type() == StyleValue::Inherit);
+    CHECK(&rule.declarations()[0]->value() == &rule.declarations()[1]->value());
+    auto rejects_null = [](auto create) {
+        try {
+            create();
+            return false;
+        } catch (const std::invalid_argument&) {
+            return true;
+        }
+    };
+    CHECK(rejects_null([] { StyleDeclaration::create("color", nullptr); }));
+    CHECK(rejects_null([] { StyleRule::create({}, { nullptr }); }));
+    CHECK(rejects_null([] { StyleSheet::create({ nullptr }); }));
+
+    auto empty = parse_html("");
     CHECK(empty->is_document() && !empty->first_child() && !empty->last_child());
 
-    auto framed = parse("<p>Frame test</p>");
+    auto framed = parse_html("<p>Frame test</p>");
     Frame frame;
     frame.layout();
     CHECK(!frame.document());
@@ -42,7 +90,7 @@ int main()
     frame.layout();
     CHECK(!view.document());
 
-    auto doc = parse("<!doctype html><!-- hidden --><P id=abc title='a>b' hidden>Hello<br>there</p><hr/>");
+    auto doc = parse_html("<!doctype html><!-- hidden --><P id=abc title='a>b' hidden>Hello<br>there</p><hr/>");
     auto* p = doc->first_child();
     CHECK(p && p->is_element() && p->parent() == doc.get());
     CHECK(!p->previous_sibling() && p->next_sibling() == doc->last_child());
@@ -56,7 +104,7 @@ int main()
     CHECK(out.str() == "*Document*\n  <p id=abc title=a>b hidden=>\n"
                        "    \"Hello\"\n    <br>\n    \"there\"\n  <hr>\n");
 
-    auto page_with_attributes = parse("<body\nbgcolor=\"#408080\" text='#ffffff' data-x_2 = ok disabled><p></p></body>");
+    auto page_with_attributes = parse_html("<body\nbgcolor=\"#408080\" text='#ffffff' data-x_2 = ok disabled><p></p></body>");
     auto& body = static_cast<Element&>(*page_with_attributes->first_child());
     CHECK(body.attribute("bgcolor") == "#408080");
     CHECK(body.attribute("text") == "#ffffff");
@@ -74,12 +122,12 @@ int main()
     body.set_attributes({ { "class", "new" } });
     CHECK(body.attributes().size() == 1 && body.attribute("class") == "new");
 
-    auto broken = parse("<div><b>x</unknown></div>1 < 2<!--");
+    auto broken = parse_html("<div><b>x</unknown></div>1 < 2<!--");
     CHECK(broken->last_child()->is_text());
     CHECK(static_cast<Text*>(broken->last_child())->data() == "1 < 2");
-    CHECK(parse("<a href=\"unfinished")->first_child()->is_element());
+    CHECK(parse_html("<a href=\"unfinished")->first_child()->is_element());
 
-    auto mixed = parse("<p>This is a <b>very small</b> test page :^)</p>");
+    auto mixed = parse_html("<p>This is a <b>very small</b> test page :^)</p>");
     auto& paragraph = static_cast<Element&>(*mixed->first_child());
     auto* bold = paragraph.first_child()->next_sibling();
     CHECK(bold && bold->is_element() && bold->next_sibling() == paragraph.last_child());
@@ -88,7 +136,7 @@ int main()
 
     for (auto tag : { "area", "base", "br", "col", "embed", "hr", "img",
                       "input", "link", "meta", "param", "source", "track", "wbr" }) {
-        auto page = parse(std::string("<body><") + tag + ">after</body>");
+        auto page = parse_html(std::string("<body><") + tag + ">after</body>");
         auto& body = static_cast<Element&>(*page->first_child());
         CHECK(body.first_child()->is_element());
         CHECK(body.first_child()->next_sibling() == body.last_child());
@@ -149,7 +197,7 @@ int main()
     CHECK(paragraph.layout_node()->next_sibling() == heading.layout_node());
     CHECK(heading.layout_node() && !heading.layout_node()->next_sibling());
 
-    auto full = parse("<html><head><title>Hidden</title></head><body>Visible</body></html>");
+    auto full = parse_html("<html><head><title>Hidden</title></head><body>Visible</body></html>");
     full->build_layout_tree();
     auto& html = static_cast<Element&>(*full->first_child());
     CHECK(!html.first_child()->layout_node());
@@ -175,7 +223,7 @@ int main()
     for (int i = 0; i < 257; ++i)
         deep += "<b>";
     try {
-        parse(deep);
+        parse_html(deep);
         CHECK(false);
     } catch (const std::length_error&) {
     }

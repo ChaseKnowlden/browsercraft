@@ -1,4 +1,4 @@
-#include <LibHTML/Parser/Parser.h>
+#include <LibHTML/Parser/HTMLParser.h>
 #include <LibHTML/DOM/Element.h>
 #include <LibHTML/DOM/Text.h>
 
@@ -88,7 +88,7 @@ public:
 };
 }
 
-std::unique_ptr<Document> parse(std::string_view html)
+std::unique_ptr<Document> parse_html(std::string_view html)
 {
     Reader reader { html };
     auto& input = reader.input;

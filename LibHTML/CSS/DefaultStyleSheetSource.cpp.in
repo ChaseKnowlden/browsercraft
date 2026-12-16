@@ -1,0 +1,3 @@
+#include <LibHTML/Parser/CSSParser.h>
+
+const char default_stylesheet_source[] = R"css(@DEFAULT_CSS@)css";

@@ -1,6 +1,7 @@
 #include <LibHTML/Dump.h>
 #include <LibHTML/Frame.h>
-#include <LibHTML/Parser/Parser.h>
+#include <LibHTML/Parser/CSSParser.h>
+#include <LibHTML/Parser/HTMLParser.h>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -8,7 +9,10 @@
 
 static void show_trees(std::string_view html)
 {
-    auto doc = parse(html);
+    auto sheet = parse_css(default_stylesheet_source);
+    dump_sheet(*sheet);
+
+    auto doc = parse_html(html);
     dump_tree(*doc);
     doc->build_layout_tree();
     std::cout << "\033[33;1mLayout tree before layout:\033[0m\n";
