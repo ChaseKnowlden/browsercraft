@@ -1,0 +1,3 @@
+BUILD_DIR := build/host
+DEFAULT_TARGETS := tho
+include $(dir $(lastword $(MAKEFILE_LIST)))Makefile.shared

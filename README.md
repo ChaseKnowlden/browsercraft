@@ -13,6 +13,16 @@ ctest --test-dir build --output-on-failure
 
 Run `tho` alone to load the bundled `small.html` page, or use `./build/tho samples/lorem.html` to read a file. Arguments containing `<` are treated as inline markup. Pass `-` to read standard input, including plain text.
 
+## Build with GNU Make
+
+Run these commands from the project root or the `LibHTML` directory. On Windows, use `mingw32-make` with Ninja installed.
+
+- `make` builds the static library and `tho` in `build/normal`.
+- `make -f Makefile.host` builds the native `tho` program and its library dependency in `build/host`.
+- Append `test` or `clean` to either command to run the tests or clean that build.
+
+Both use the same CMake project. Run `./build/host/tho` from the project root to try the host build.
+
 ## Use the library
 
 Link the CMake target `html`.

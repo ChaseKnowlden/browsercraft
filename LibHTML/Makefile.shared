@@ -1,0 +1,26 @@
+# Keep sources, generated CSS and sample pages in the CMake build graph.
+ROOT := $(dir $(lastword $(MAKEFILE_LIST)))..
+BUILD := $(ROOT)/$(BUILD_DIR)
+CMAKE ?= cmake
+ifeq ($(OS),Windows_NT)
+CMAKE_ARGS ?= -G Ninja
+endif
+
+.PHONY: all configure html tho test clean
+all: configure
+	$(CMAKE) --build "$(BUILD)" --target $(DEFAULT_TARGETS)
+
+configure:
+	$(CMAKE) -S "$(ROOT)" -B "$(BUILD)" $(CMAKE_ARGS)
+
+html tho: configure
+	$(CMAKE) --build "$(BUILD)" --target $@
+
+test: configure
+	$(CMAKE) --build "$(BUILD)" --target tho html_tests
+	$(CMAKE) -E chdir "$(BUILD)" ctest --output-on-failure
+
+clean:
+ifneq ($(wildcard $(BUILD)/CMakeCache.txt),)
+	$(CMAKE) --build "$(BUILD)" --target clean
+endif
