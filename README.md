@@ -20,18 +20,23 @@ Link the CMake target `html`.
 ```cpp
 #include <LibHTML/Parser/Parser.h>
 #include <LibHTML/Dump.h>
+#include <LibHTML/Frame.h>
 
 int main() {
     auto doc = parse("<h1>Hello</h1>");
     dump_tree(*doc);
-    doc->build_layout_tree();
+    Frame frame;
+    frame.set_document(doc.get());
+    frame.layout();
     dump_tree(*doc->layout_node());
 }
 ```
 
 Parents own their children through unique pointers. Pass a fresh element or text node to `append_child` to extend the tree.
 
-`tho` prints the DOM followed by the layout tree. The layout tree represents `html`, `body`, `h1` and `p` as blocks, `b` as inline, and text as leaves. Unsupported elements disconnect their subtrees from the layout root. This stage does not calculate geometry or draw the page.
+`tho` prints the DOM and the layout tree before and after frame layout. The layout tree represents `html`, `body`, `h1` and `p` as blocks, `b` as inline, and text as leaves. Unsupported elements disconnect their subtrees from the layout root.
+
+`Frame` borrows its document, so keep the document alive while attached. `layout()` builds the tree if needed and visits it recursively. The 800×600 frame currently sets only the document width. Child sizing and painting are still unimplemented.
 
 Each DOM node owns its layout counterpart. Call `build_layout_tree()` again after editing the DOM. Rebuilding invalidates earlier layout pointers.
 

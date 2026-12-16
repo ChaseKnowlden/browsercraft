@@ -1,4 +1,5 @@
 #include <LibHTML/Dump.h>
+#include <LibHTML/Frame.h>
 #include <LibHTML/Parser/Parser.h>
 #include <filesystem>
 #include <fstream>
@@ -10,6 +11,11 @@ static void show_trees(std::string_view html)
     auto doc = parse(html);
     dump_tree(*doc);
     doc->build_layout_tree();
+    dump_tree(*doc->layout_node());
+
+    Frame frame;
+    frame.set_document(doc.get());
+    frame.layout();
     dump_tree(*doc->layout_node());
 }
 

@@ -10,6 +10,17 @@ const std::string& LayoutText::text() const
     return data.find_first_not_of(" \t\n\r\f\v") == std::string::npos ? space : data;
 }
 
+void LayoutDocument::layout()
+{
+    rect().set_width(style().size().width());
+    LayoutNode::layout();
+}
+
+void LayoutNode::layout()
+{
+    for_each_child([](LayoutNode& child) { child.layout(); });
+}
+
 void LayoutNode::append_child(LayoutNode& child)
 {
     child.m_parent_node = this;

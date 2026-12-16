@@ -1,4 +1,5 @@
 #include <LibHTML/Dump.h>
+#include <LibHTML/Frame.h>
 #include <LibHTML/DOM/Element.h>
 #include <LibHTML/Layout/LayoutText.h>
 #include <LibHTML/Parser/Parser.h>
@@ -11,6 +12,26 @@ int main()
 {
     auto empty = parse("");
     CHECK(empty->is_document() && !empty->first_child() && !empty->last_child());
+
+    auto framed = parse("<p>Frame test</p>");
+    Frame frame;
+    frame.layout();
+    CHECK(!frame.document());
+    frame.set_document(framed.get());
+    frame.layout();
+    const Frame& view = frame;
+    const auto* frame_root = view.document()->layout_node();
+    CHECK(frame_root && frame_root->style().size().width() == 800);
+    CHECK(frame_root->rect().width() == 800 && frame_root->rect().height() == 0);
+    CHECK(frame_root->first_child() && frame_root->first_child()->rect().width() == 0);
+    framed->layout_node()->set_rect({ 1, 2, 3, 4 });
+    frame.layout();
+    CHECK(framed->layout_node() == frame_root);
+    CHECK(frame_root->rect().width() == 800 && frame_root->rect().height() == 4);
+    CHECK(frame_root->rect().x() == 1 && frame_root->rect().y() == 2);
+    frame.set_document(nullptr);
+    frame.layout();
+    CHECK(!view.document());
 
     auto doc = parse("<!doctype html><!-- hidden --><P id=abc title='a>b' hidden>Hello<br>there</p><hr/>");
     auto* p = doc->first_child();

@@ -14,6 +14,7 @@ public:
     constexpr int x() const { return m_x; }
     constexpr int y() const { return m_y; }
     constexpr int width() const { return m_width; }
+    void set_width(int width) { m_width = width; }
     constexpr int height() const { return m_height; }
 
 private:
