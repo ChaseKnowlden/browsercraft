@@ -23,8 +23,8 @@ int main()
     CHECK(static_cast<Text*>(element.first_child())->data() == "Hello");
     std::ostringstream out;
     dump_tree(*doc, out);
-    CHECK(out.str() == "*Document*\n   <p id=abc title=a>b hidden=>\n"
-                       "      \"Hello\"\n      <br>\n      \"there\"\n   <hr>\n");
+    CHECK(out.str() == "*Document*\n  <p id=abc title=a>b hidden=>\n"
+                       "    \"Hello\"\n    <br>\n    \"there\"\n  <hr>\n");
 
     auto page_with_attributes = parse("<body\nbgcolor=\"#408080\" text='#ffffff' data-x_2 = ok disabled><p></p></body>");
     auto& body = static_cast<Element&>(*page_with_attributes->first_child());
@@ -79,10 +79,25 @@ int main()
     CHECK(inline_box->previous_sibling() == block->first_child());
     CHECK(inline_box->next_sibling() == block->last_child());
     CHECK(inline_box->first_child()->is_text());
+    CHECK(!block->is_anonymous());
+    block->set_rect({ -3, 7, 120, 24 });
     std::ostringstream layout_dump;
     dump_tree(*root, layout_dump);
-    CHECK(layout_dump.str().find("LayoutText{") != std::string::npos);
-    CHECK(layout_dump.str().find("very small") != std::string::npos);
+    CHECK(layout_dump.str() ==
+        "LayoutDocument {#document} at (0,0) size 0x0\n"
+        "  LayoutBlock {p} at (-3,7) size 120x24\n"
+        "    LayoutText {#text} at (0,0) size 0x0 \"This is a \"\n"
+        "    LayoutInline {b} at (0,0) size 0x0\n"
+        "      LayoutText {#text} at (0,0) size 0x0 \"very small\"\n"
+        "    LayoutText {#text} at (0,0) size 0x0 \" test page :^)\"\n");
+
+    struct AnonymousNode final : LayoutNode {
+        AnonymousNode() : LayoutNode(nullptr) {}
+    } anonymous;
+    CHECK(anonymous.is_anonymous());
+    std::ostringstream anonymous_dump;
+    dump_tree(anonymous, anonymous_dump);
+    CHECK(anonymous_dump.str() == "LayoutNode {(anonymous)} at (0,0) size 0x0\n");
 
     auto& heading = mixed->append_child(std::make_unique<Element>("h1"));
     mixed->build_layout_tree();
@@ -106,7 +121,7 @@ int main()
     CHECK(whitespace.data() == " \t\n\r\f\v");
     std::ostringstream spacing_dump;
     dump_tree(spacing, spacing_dump);
-    CHECK(spacing_dump.str().find("} \" \"\n") != std::string::npos);
+    CHECK(spacing_dump.str() == "LayoutText {#text} at (0,0) size 0x0 \" \"\n");
     Text words("\t hello  world \n");
     CHECK(LayoutText(words).text() == words.data());
     Text empty_text("");

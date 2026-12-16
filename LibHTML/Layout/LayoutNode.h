@@ -1,4 +1,5 @@
 #pragma once
+#include <LibHTML/Layout/Rect.h>
 
 class Node;
 
@@ -9,6 +10,10 @@ public:
     LayoutNode(const LayoutNode&) = delete;
     LayoutNode& operator=(const LayoutNode&) = delete;
 
+    const Rect& rect() const { return m_rect; }
+    void set_rect(const Rect& rect) { m_rect = rect; }
+
+    bool is_anonymous() const { return !m_node; }
     const Node* node() const { return m_node; }
     virtual const char* class_name() const { return "LayoutNode"; }
     virtual bool is_text() const { return false; }
@@ -44,4 +49,5 @@ private:
     LayoutNode* m_last_child = nullptr;
     LayoutNode* m_previous_sibling = nullptr;
     LayoutNode* m_next_sibling = nullptr;
+    Rect m_rect;
 };
