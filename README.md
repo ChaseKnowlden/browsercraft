@@ -34,7 +34,7 @@ int main() {
 
 Parents own their children through unique pointers. Pass a fresh element or text node to `append_child` to extend the tree.
 
-CMake embeds `LibHTML/CSS/Default.css` in the library. `tho` passes it to `parse_css()` and prints the rule count. The CSS parser currently returns an empty stylesheet for every input.
+CMake embeds `LibHTML/CSS/Default.css` in the library. `tho` passes it to `parse_css()` and prints the rule count. The parser recognizes comma-separated lists of tag, ID and class selectors, including combinations such as `p.note`. It skips declaration bodies and unsupported selector lists. Styles are not yet applied to the document.
 
 `tho` then prints the DOM and the layout tree before and after frame layout. The layout tree represents `html`, `body`, `h1` and `p` as blocks, `b` as inline, and text as leaves. Unsupported elements disconnect their subtrees from the layout root.
 

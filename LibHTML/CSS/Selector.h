@@ -11,7 +11,6 @@ public:
         std::string value;
     };
 
-    Selector() = default;
     explicit Selector(std::vector<Component> components)
         : m_components(std::move(components))
     {
