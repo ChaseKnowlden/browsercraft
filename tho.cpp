@@ -11,11 +11,13 @@ static void show_trees(std::string_view html)
     auto doc = parse(html);
     dump_tree(*doc);
     doc->build_layout_tree();
+    std::cout << "\033[33;1mLayout tree before layout:\033[0m\n";
     dump_tree(*doc->layout_node());
 
     Frame frame;
     frame.set_document(doc.get());
     frame.layout();
+    std::cout << "\033[33;1mLayout tree after layout:\033[0m\n";
     dump_tree(*doc->layout_node());
 }
 

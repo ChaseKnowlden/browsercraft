@@ -2,12 +2,29 @@
 #include <LibHTML/Layout/LayoutDocument.h>
 #include <LibHTML/Layout/LayoutInline.h>
 #include <LibHTML/Layout/LayoutText.h>
+#include <cassert>
 
 const std::string& LayoutText::text() const
 {
     static const std::string space = " ";
     const auto& data = node().data();
     return data.find_first_not_of(" \t\n\r\f\v") == std::string::npos ? space : data;
+}
+
+void LayoutText::compute_runs()
+{
+    // Text measurement and line breaking are not implemented yet.
+}
+
+void LayoutText::layout()
+{
+    assert(!has_children());
+    compute_runs();
+}
+
+void LayoutBlock::layout()
+{
+    LayoutNode::layout();
 }
 
 void LayoutDocument::layout()

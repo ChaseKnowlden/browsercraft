@@ -24,6 +24,15 @@ int main()
     CHECK(frame_root && frame_root->style().size().width() == 800);
     CHECK(frame_root->rect().width() == 800 && frame_root->rect().height() == 0);
     CHECK(frame_root->first_child() && frame_root->first_child()->rect().width() == 0);
+    CHECK(frame_root->has_children() && !frame_root->parent_layout_node());
+    const auto* paragraph_box = frame_root->first_child();
+    CHECK(paragraph_box->parent_layout_node() == frame_root && paragraph_box->has_children());
+    const auto* leaf = paragraph_box->first_child();
+    CHECK(leaf && leaf->is_text() && !leaf->has_children());
+    CHECK(leaf->parent_layout_node() == paragraph_box);
+    CHECK(static_cast<const LayoutText&>(*leaf).runs().empty());
+    LayoutText::Run run { { 3, 7 }, "Frame test" };
+    CHECK(run.pos.x() == 3 && run.pos.y() == 7 && run.text == "Frame test");
     framed->layout_node()->set_rect({ 1, 2, 3, 4 });
     frame.layout();
     CHECK(framed->layout_node() == frame_root);

@@ -26,6 +26,8 @@ public:
 
     LayoutNode* parent_node() { return m_parent_node; }
     const LayoutNode* parent_node() const { return m_parent_node; }
+    const LayoutNode* parent_layout_node() const { return m_parent_node; }
+    bool has_children() const { return m_first_child != nullptr; }
     LayoutNode* first_child() { return m_first_child; }
     const LayoutNode* first_child() const { return m_first_child; }
     LayoutNode* last_child() { return m_last_child; }
