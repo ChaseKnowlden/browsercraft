@@ -80,6 +80,20 @@ int main()
     CHECK(inline_box->next_sibling() == block->last_child());
     CHECK(inline_box->first_child()->is_text());
     CHECK(!block->is_anonymous());
+    const LayoutNode& styled = *block;
+    CHECK(styled.style().font_style() == FontStyle::Normal);
+    CHECK(styled.style().text_color().value() == 0);
+    CHECK(styled.style().background_color().value() == 0);
+    for (const Box* box : { &styled.style().offset(), &styled.style().margin(), &styled.style().padding() })
+        CHECK(box->top == 0 && box->right == 0 && box->bottom == 0 && box->left == 0);
+    block->style().offset().left = -5;
+    block->style().margin().top = 12;
+    block->style().padding().right = 8;
+    CHECK(styled.style().offset().left == -5);
+    CHECK(styled.style().margin().top == 12);
+    CHECK(styled.style().padding().right == 8);
+    CHECK(inline_box->style().margin().top == 0);
+
     block->set_rect({ -3, 7, 120, 24 });
     std::ostringstream layout_dump;
     dump_tree(*root, layout_dump);
