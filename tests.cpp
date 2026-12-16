@@ -1,8 +1,8 @@
 #include <LibHTML/Dump.h>
-#include <LibHTML/Element.h>
-#include <LibHTML/LayoutText.h>
-#include <LibHTML/Parser.h>
-#include <LibHTML/Text.h>
+#include <LibHTML/DOM/Element.h>
+#include <LibHTML/Layout/LayoutText.h>
+#include <LibHTML/Parser/Parser.h>
+#include <LibHTML/DOM/Text.h>
 #include <sstream>
 
 #define CHECK(condition) do { if (!(condition)) { std::cerr << #condition << '\n'; return 1; } } while (false)

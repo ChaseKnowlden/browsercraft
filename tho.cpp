@@ -1,5 +1,5 @@
 #include <LibHTML/Dump.h>
-#include <LibHTML/Parser.h>
+#include <LibHTML/Parser/Parser.h>
 #include <filesystem>
 #include <fstream>
 #include <sstream>

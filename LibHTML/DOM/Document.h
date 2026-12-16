@@ -1,5 +1,5 @@
 #pragma once
-#include "ParentNode.h"
+#include <LibHTML/DOM/ParentNode.h>
 
 class Document final : public ParentNode {
 public:

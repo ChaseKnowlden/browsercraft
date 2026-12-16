@@ -18,7 +18,7 @@ Run `tho` alone to load the bundled `small.html` page, or use `./build/tho sampl
 Link the CMake target `html`.
 
 ```cpp
-#include <LibHTML/Parser.h>
+#include <LibHTML/Parser/Parser.h>
 #include <LibHTML/Dump.h>
 
 int main() {

@@ -1,5 +1,5 @@
 #pragma once
-#include "LayoutNode.h"
+#include <LibHTML/Layout/LayoutNode.h>
 #include <memory>
 
 enum class NodeType : unsigned {

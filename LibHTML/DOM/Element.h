@@ -1,5 +1,5 @@
 #pragma once
-#include "ParentNode.h"
+#include <LibHTML/DOM/ParentNode.h>
 #include <string>
 #include <string_view>
 #include <utility>

@@ -1,7 +1,7 @@
 #include "Dump.h"
-#include "Element.h"
-#include "LayoutText.h"
-#include "Text.h"
+#include <LibHTML/DOM/Element.h>
+#include <LibHTML/Layout/LayoutText.h>
+#include <LibHTML/DOM/Text.h>
 #include <iomanip>
 
 static void dump(const Node& node, std::ostream& out, size_t depth)

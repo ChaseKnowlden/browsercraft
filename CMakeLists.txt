@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(Browsercraft LANGUAGES CXX)
 
-add_library(html STATIC LibHTML/Parser.cpp LibHTML/Dump.cpp LibHTML/Layout.cpp)
+add_library(html STATIC LibHTML/Parser/Parser.cpp LibHTML/Dump.cpp LibHTML/Layout/Layout.cpp)
 target_include_directories(html PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(html PUBLIC cxx_std_17)
 

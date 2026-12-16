@@ -1,6 +1,6 @@
 #pragma once
-#include "LayoutNode.h"
-#include "Text.h"
+#include <LibHTML/Layout/LayoutNode.h>
+#include <LibHTML/DOM/Text.h>
 
 class LayoutText final : public LayoutNode {
 public:

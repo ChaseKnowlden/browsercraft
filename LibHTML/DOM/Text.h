@@ -1,5 +1,5 @@
 #pragma once
-#include "Node.h"
+#include <LibHTML/DOM/Node.h>
 #include <string>
 #include <utility>
 

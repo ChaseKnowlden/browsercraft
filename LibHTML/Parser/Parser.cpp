@@ -1,6 +1,6 @@
-#include "Parser.h"
-#include "Element.h"
-#include "Text.h"
+#include <LibHTML/Parser/Parser.h>
+#include <LibHTML/DOM/Element.h>
+#include <LibHTML/DOM/Text.h>
 
 namespace {
 using namespace std::literals;

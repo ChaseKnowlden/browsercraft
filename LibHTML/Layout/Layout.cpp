@@ -1,7 +1,7 @@
-#include "LayoutBlock.h"
-#include "LayoutDocument.h"
-#include "LayoutInline.h"
-#include "LayoutText.h"
+#include <LibHTML/Layout/LayoutBlock.h>
+#include <LibHTML/Layout/LayoutDocument.h>
+#include <LibHTML/Layout/LayoutInline.h>
+#include <LibHTML/Layout/LayoutText.h>
 
 const std::string& LayoutText::text() const
 {
