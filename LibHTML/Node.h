@@ -1,4 +1,6 @@
 #pragma once
+#include "LayoutNode.h"
+#include <memory>
 
 enum class NodeType : unsigned {
     INVALID = 0,
@@ -21,11 +23,22 @@ public:
     bool is_document() const { return type() == NodeType::DOCUMENT_NODE; }
     bool is_parent_node() const { return is_document() || is_element(); }
 
-    ParentNode* parent() const { return m_parent; }
-    Node* next_sibling() const { return m_next; }
-    Node* previous_sibling() const { return m_previous; }
+    ParentNode* parent() { return m_parent; }
+    const ParentNode* parent() const { return m_parent; }
+    ParentNode* parent_node() { return m_parent; }
+    const ParentNode* parent_node() const { return m_parent; }
+    Node* next_sibling() { return m_next; }
+    const Node* next_sibling() const { return m_next; }
+    Node* previous_sibling() { return m_previous; }
+    const Node* previous_sibling() const { return m_previous; }
+
+    virtual std::unique_ptr<LayoutNode> create_layout_node() = 0;
+    LayoutNode* layout_node() { return m_layout.get(); }
+    const LayoutNode* layout_node() const { return m_layout.get(); }
 
 private:
+    friend class Document;
+    std::unique_ptr<LayoutNode> m_layout;
     friend class ParentNode;
     friend class Text;
     explicit Node(NodeType type) : m_type(type) {}

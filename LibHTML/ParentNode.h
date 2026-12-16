@@ -6,8 +6,10 @@
 
 class ParentNode : public Node {
 public:
-    Node* first_child() const { return m_children.empty() ? nullptr : m_children.front().get(); }
-    Node* last_child() const { return m_children.empty() ? nullptr : m_children.back().get(); }
+    Node* first_child() { return m_children.empty() ? nullptr : m_children.front().get(); }
+    Node* last_child() { return m_children.empty() ? nullptr : m_children.back().get(); }
+    const Node* first_child() const { return m_children.empty() ? nullptr : m_children.front().get(); }
+    const Node* last_child() const { return m_children.empty() ? nullptr : m_children.back().get(); }
 
     Node& append_child(std::unique_ptr<Node> child)
     {
@@ -22,6 +24,13 @@ public:
         if (previous)
             previous->m_next = &added;
         return added;
+    }
+
+    template<class F>
+    void for_each_child(F visit)
+    {
+        for (auto* child = first_child(); child; child = child->next_sibling())
+            visit(*child);
     }
 
     template<class F>

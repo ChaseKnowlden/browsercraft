@@ -1,19 +1,22 @@
 #include "Parser.h"
 #include "Element.h"
 #include "Text.h"
-#include <algorithm>
 
 namespace {
 using namespace std::literals;
 constexpr auto spaces = " \t\n\r\f"sv;
+
+bool is_letter(char c)
+{
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
 
 bool starts_markup(std::string_view s)
 {
     if (s.size() < 2 || s.front() != '<')
         return false;
     char c = s[1];
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-        || c == '!' || c == '?' || c == '/';
+    return is_letter(c) || c == '!' || c == '?' || c == '/';
 }
 
 bool is_void(std::string_view tag)
@@ -46,9 +49,19 @@ public:
 
     void skip_spaces() { take(input.find_first_not_of(spaces)); }
 
-    std::string name()
+    std::string attribute_name()
     {
-        std::string result(take(input.find_first_of(" \t\n\r\f/>=")));
+        constexpr auto valid = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"sv;
+        if (input.empty() || !is_letter(input.front()))
+            return {};
+        return name(input.find_first_not_of(valid));
+    }
+
+    std::string tag_name() { return name(input.find_first_of(" \t\n\r\f/>=")); }
+
+    std::string name(size_t length)
+    {
+        std::string result(take(length));
         for (char& ch : result)
             if (ch >= 'A' && ch <= 'Z')
                 ch += 'a' - 'A';
@@ -89,7 +102,7 @@ std::unique_ptr<Document> parse(std::string_view html)
         } else if (reader.consume("<!") || reader.consume("<?")) {
             reader.skip_through(">");
         } else if (reader.consume("</")) {
-            auto tag = reader.name();
+            auto tag = reader.tag_name();
             reader.skip_through(">");
             // Ignore unmatched closing tags. Close intervening elements on a match.
             for (auto* p = current; p->is_element(); p = p->parent()) {
@@ -103,16 +116,16 @@ std::unique_ptr<Document> parse(std::string_view html)
             }
         } else if (starts_markup(input)) {
             reader.take(1);
-            auto tag = reader.name();
+            auto tag = reader.tag_name();
             std::vector<Attribute> attributes;
             reader.skip_spaces();
             while (!input.empty() && input.front() != '>' && input.substr(0, 2) != "/>") {
-                auto key = reader.name();
+                auto key = reader.attribute_name();
                 if (key.empty()) {
                     reader.take(1);
                 } else {
                     reader.skip_spaces();
-                    attributes.push_back({ std::move(key), reader.consume("=") ? reader.value() : "" });
+                    attributes.emplace_back(std::move(key), reader.consume("=") ? reader.value() : "");
                 }
                 reader.skip_spaces();
             }

@@ -22,8 +22,26 @@ int main()
     CHECK(static_cast<Text*>(element.first_child())->data() == "Hello");
     std::ostringstream out;
     dump_tree(*doc, out);
-    CHECK(out.str() == "*Document*\n   <p id=\"abc\" title=\"a>b\" hidden=\"\">\n"
+    CHECK(out.str() == "*Document*\n   <p id=abc title=a>b hidden=>\n"
                        "      \"Hello\"\n      <br>\n      \"there\"\n   <hr>\n");
+
+    auto page_with_attributes = parse("<body\nbgcolor=\"#408080\" text='#ffffff' data-x_2 = ok disabled><p></p></body>");
+    auto& body = static_cast<Element&>(*page_with_attributes->first_child());
+    CHECK(body.attribute("bgcolor") == "#408080");
+    CHECK(body.attribute("text") == "#ffffff");
+    CHECK(body.attribute("data-x_2") == "ok");
+    CHECK(body.attribute("missing").empty());
+    CHECK(body.attributes().size() == 4);
+    CHECK(static_cast<Element*>(body.first_child())->attributes().empty());
+    body.set_attribute("text", "black");
+    body.set_attribute("id", "main");
+    std::string collected;
+    body.for_each_attribute([&](const auto& name, const auto& value) {
+        collected += name + "=" + value + ";";
+    });
+    CHECK(collected == "bgcolor=#408080;text=black;data-x_2=ok;disabled=;id=main;");
+    body.set_attributes({ { "class", "new" } });
+    CHECK(body.attributes().size() == 1 && body.attribute("class") == "new");
 
     auto broken = parse("<div><b>x</unknown></div>1 < 2<!--");
     CHECK(broken->last_child()->is_text());
@@ -45,6 +63,41 @@ int main()
         CHECK(body.first_child()->next_sibling() == body.last_child());
         CHECK(body.last_child()->is_text());
     }
+
+    CHECK(!mixed->layout_node());
+    mixed->build_layout_tree();
+    auto* root = mixed->layout_node();
+    CHECK(root && root->node() == mixed.get());
+    CHECK(std::string_view(root->class_name()) == "LayoutDocument");
+    auto* block = root->first_child();
+    CHECK(block && block == paragraph.layout_node() && block == root->last_child());
+    CHECK(std::string_view(block->class_name()) == "LayoutBlock");
+    auto* inline_box = bold->layout_node();
+    CHECK(inline_box && inline_box->parent_node() == block);
+    CHECK(std::string_view(inline_box->class_name()) == "LayoutInline");
+    CHECK(inline_box->previous_sibling() == block->first_child());
+    CHECK(inline_box->next_sibling() == block->last_child());
+    CHECK(inline_box->first_child()->is_text());
+    std::ostringstream layout_dump;
+    dump_tree(*root, layout_dump);
+    CHECK(layout_dump.str().find("LayoutText{") != std::string::npos);
+    CHECK(layout_dump.str().find("very small") != std::string::npos);
+
+    auto& heading = mixed->append_child(std::make_unique<Element>("h1"));
+    mixed->build_layout_tree();
+    CHECK(mixed->layout_node()->first_child() == paragraph.layout_node());
+    CHECK(paragraph.layout_node()->next_sibling() == heading.layout_node());
+    CHECK(heading.layout_node() && !heading.layout_node()->next_sibling());
+
+    auto full = parse("<html><head><title>Hidden</title></head><body>Visible</body></html>");
+    full->build_layout_tree();
+    auto& html = static_cast<Element&>(*full->first_child());
+    CHECK(!html.first_child()->layout_node());
+    CHECK(html.layout_node()->first_child() == html.last_child()->layout_node());
+    std::ostringstream visible;
+    dump_tree(*full->layout_node(), visible);
+    CHECK(visible.str().find("Hidden") == std::string::npos);
+    CHECK(visible.str().find("Visible") != std::string::npos);
 
     std::string deep;
     for (int i = 0; i < 257; ++i)
